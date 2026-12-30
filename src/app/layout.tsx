@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
+   
 const fraunces = Fraunces({
   variable: "--font-heading",
   subsets: ["latin"],
