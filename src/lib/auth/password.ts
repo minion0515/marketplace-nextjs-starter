@@ -16,6 +16,16 @@ export function createSessionToken() {
 }
 
 export function hashSessionToken(token: string) {
-  const secret = process.env.SESSION_SECRET || "marketlane-local-session-secret";
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    if (process.env.VERCEL) {
+      throw new Error(
+        "SESSION_SECRET must be set on Vercel. Add a long random value in the project environment variables.",
+      );
+    }
+    return createHash("sha256")
+      .update(`marketlane-local-session-secret:${token}`)
+      .digest("hex");
+  }
   return createHash("sha256").update(`${secret}:${token}`).digest("hex");
 }

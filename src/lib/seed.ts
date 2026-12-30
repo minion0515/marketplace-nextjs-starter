@@ -1,7 +1,13 @@
 import "server-only";
 
-import type { PGlite } from "@electric-sql/pglite";
 import { hashPassword } from "@/lib/auth/password";
+
+export type SqlClient = {
+  query<T = Record<string, unknown>>(
+    text: string,
+    params?: unknown[],
+  ): Promise<{ rows: T[] }>;
+};
 
 const categories = [
   ["Audio", "audio", "Headphones, speakers, and listening gear.", "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80"],
@@ -66,7 +72,7 @@ const products = [
 ] as const;
 
 async function ensureUser(
-  db: PGlite,
+  db: SqlClient,
   email: string,
   password: string,
   fullName: string,
@@ -100,7 +106,7 @@ async function ensureUser(
   return userId;
 }
 
-export async function seedDatabase(db: PGlite) {
+export async function seedDatabase(db: SqlClient) {
   const adminId = await ensureUser(
     db,
     "admin@marketlane.local",
@@ -210,7 +216,7 @@ const extraProducts = [
 ] as const;
 
 async function ensureSeller(
-  db: PGlite,
+  db: SqlClient,
   email: string,
   password: string,
   fullName: string,
@@ -236,7 +242,7 @@ async function ensureSeller(
   return sellerId;
 }
 
-export async function ensureMarketplaceContent(db: PGlite) {
+export async function ensureMarketplaceContent(db: SqlClient) {
   const adminId = await ensureUser(
     db,
     "admin@marketlane.local",

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 
 export default function ShopError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -14,6 +15,9 @@ export default function ShopError({
       <p className="text-sm text-muted-foreground">
         The storefront could not load this page. Try again, or return later.
       </p>
+      {error.digest ? (
+        <p className="text-xs text-muted-foreground">Error digest: {error.digest}</p>
+      ) : null}
       <Button type="button" onClick={reset}>
         Try again
       </Button>
