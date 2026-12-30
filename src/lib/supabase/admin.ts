@@ -10,7 +10,7 @@ import {
 export function createAdminClient() {
   if (!isSupabaseAdminConfigured()) {
     throw new Error(
-      "Supabase admin client is not configured. Keep SUPABASE_SERVICE_ROLE_KEY on the server only.",
+      "Supabase admin client is not configured. Keep SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY on the server only.",
     );
   }
 

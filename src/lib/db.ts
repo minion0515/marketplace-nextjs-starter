@@ -32,10 +32,11 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
 
 function getDatabaseUrl() {
   return (
+    process.env.DIRECT_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
-    process.env.POSTGRES_URL_NON_POOLING ||
     ""
   );
 }
