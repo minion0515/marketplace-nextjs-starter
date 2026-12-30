@@ -1,8 +1,8 @@
 import "server-only";
 
 import { mkdirSync, readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 import { Pool, type PoolClient } from "pg";
 import {
   ensureMarketplaceContent,
@@ -35,12 +35,20 @@ function getDatabaseUrl() {
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
     ""
   );
 }
 
 function readSchema() {
   return readFileSync(path.join(process.cwd(), "db", "schema.sql"), "utf8");
+}
+
+function pgliteDataDir() {
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "marketlane-pglite");
+  }
+  return path.join(process.cwd(), "data", "pglite");
 }
 
 function sslFor(connectionString: string) {
@@ -76,9 +84,10 @@ async function prepareDatabase(db: SqlClient, execSchema: () => Promise<void>) {
 }
 
 async function openPglite() {
-  const dataDir = path.join(process.cwd(), "data", "pglite");
+  const dataDir = pgliteDataDir();
   mkdirSync(dataDir, { recursive: true });
 
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite(dataDir);
   await db.waitReady;
 
@@ -131,12 +140,6 @@ async function openDatabase() {
   const connectionString = getDatabaseUrl();
   if (connectionString) {
     return openPostgres(connectionString);
-  }
-
-  if (process.env.VERCEL) {
-    throw new Error(
-      "DATABASE_URL is required on Vercel. Add a hosted Postgres connection string in the project environment variables.",
-    );
   }
 
   return openPglite();

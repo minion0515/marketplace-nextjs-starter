@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HeaderFrame } from "@/components/shop/header-frame";
 import { buttonVariants } from "@/components/ui/button";
-import { getSessionUser } from "@/lib/auth/session";
+import { getSessionUser, type SessionUser } from "@/lib/auth/session";
 import { signOutAction } from "@/lib/auth/actions";
 import { getCartCount } from "@/lib/cart";
 import { cn } from "@/lib/utils";
@@ -15,8 +15,19 @@ const navItems = [
 ];
 
 export async function SiteHeader() {
-  const user = await getSessionUser();
-  const cartCount = await getCartCount(user?.id ?? null);
+  let user: SessionUser | null = null;
+  try {
+    user = await getSessionUser();
+  } catch {
+    user = null;
+  }
+
+  let cartCount = 0;
+  try {
+    cartCount = await getCartCount(user?.id ?? null);
+  } catch {
+    cartCount = 0;
+  }
 
   return (
     <HeaderFrame>

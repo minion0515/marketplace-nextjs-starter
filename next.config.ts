@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   outputFileTracingIncludes: {
-    "/*": ["./db/schema.sql"],
+    "/*": [
+      "./db/schema.sql",
+      "./node_modules/@electric-sql/pglite/dist/**/*",
+    ],
   },
   outputFileTracingExcludes: {
     "/*": ["./data/**/*"],
