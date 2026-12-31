@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { PageIntro } from "@/components/page-states";
 
 export const metadata = { title: "Headless API" };
@@ -22,7 +23,17 @@ const endpoints = [
   ["GET", "/api/orders/:id", "Order detail"],
 ];
 
-export default function DevelopersPage() {
+export default async function DevelopersPage() {
+  const headerStore = await headers();
+  const host =
+    headerStore.get("x-forwarded-host") ??
+    headerStore.get("host") ??
+    "localhost:3000";
+  const protocol =
+    headerStore.get("x-forwarded-proto") ??
+    (host.includes("localhost") ? "http" : "https");
+  const origin = `${protocol}://${host}`;
+
   return (
     <div className="space-y-8">
       <PageIntro
@@ -37,11 +48,11 @@ export default function DevelopersPage() {
           supports credentialed requests from other origins.
         </p>
         <pre className="overflow-x-auto rounded-xl bg-muted p-4 text-xs">
-{`curl -c cookies.txt -X POST http://localhost:3000/api/auth/login \\
+{`curl -c cookies.txt -X POST ${origin}/api/auth/login \\
   -H "Content-Type: application/json" \\
   -d '{"email":"customer@marketlane.local","password":"Customer123!"}'
 
-curl -b cookies.txt http://localhost:3000/api/cart`}
+curl -b cookies.txt ${origin}/api/cart`}
         </pre>
       </section>
       <section className="overflow-x-auto rounded-2xl border">

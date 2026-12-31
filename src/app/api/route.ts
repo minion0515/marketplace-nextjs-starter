@@ -17,6 +17,7 @@ export async function GET(request: Request) {
         categories: "GET /api/catalog/categories",
         stats: "GET /api/catalog/stats",
       },
+      health: "GET /api/health",
       hero: "GET /api/hero",
       auth: {
         login: "POST /api/auth/login { email, password }",

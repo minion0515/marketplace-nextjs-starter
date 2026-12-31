@@ -30,15 +30,54 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-function getDatabaseUrl() {
-  return (
-    process.env.DIRECT_URL ||
-    process.env.POSTGRES_URL_NON_POOLING ||
-    process.env.DATABASE_URL ||
-    process.env.POSTGRES_URL ||
-    process.env.POSTGRES_PRISMA_URL ||
-    ""
-  );
+function cleanEnv(value?: string) {
+  if (!value) return "";
+  let next = value.trim();
+  if (
+    (next.startsWith('"') && next.endsWith('"')) ||
+    (next.startsWith("'") && next.endsWith("'"))
+  ) {
+    next = next.slice(1, -1).trim();
+  }
+  return next;
+}
+
+function normalizeConnectionString(connectionString: string) {
+  try {
+    const parsed = new URL(connectionString);
+    parsed.searchParams.delete("sslmode");
+    parsed.searchParams.delete("pgbouncer");
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
+export function getDatabaseUrl() {
+  const candidates = [
+    process.env.DIRECT_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_PRISMA_URL,
+  ];
+
+  for (const candidate of candidates) {
+    const cleaned = cleanEnv(candidate);
+    if (cleaned) {
+      return normalizeConnectionString(cleaned);
+    }
+  }
+
+  const host = cleanEnv(process.env.POSTGRES_HOST);
+  const password = cleanEnv(process.env.POSTGRES_PASSWORD);
+  if (host && password) {
+    const user = cleanEnv(process.env.POSTGRES_USER) || "postgres";
+    const database = cleanEnv(process.env.POSTGRES_DATABASE) || "postgres";
+    return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:5432/${database}`;
+  }
+
+  return "";
 }
 
 function readSchema() {
@@ -141,6 +180,12 @@ async function openDatabase() {
   const connectionString = getDatabaseUrl();
   if (connectionString) {
     return openPostgres(connectionString);
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      "Hosted Postgres is required on Vercel. Add DIRECT_URL with the Supabase session pooler URI on port 5432, then redeploy.",
+    );
   }
 
   return openPglite();

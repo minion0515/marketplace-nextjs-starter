@@ -1,6 +1,6 @@
 import "server-only";
 
-import { hashPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 export type SqlClient = {
   query<T = Record<string, unknown>>(
@@ -91,6 +91,22 @@ async function ensureUser(
       [email, hash, fullName],
     );
     userId = inserted.rows[0].id;
+  } else {
+    const current = await db.query<{ password_hash: string }>(
+      "SELECT password_hash FROM users WHERE id = $1",
+      [userId],
+    );
+    const matches = current.rows[0]
+      ? await verifyPassword(password, current.rows[0].password_hash)
+      : false;
+    if (!matches) {
+      await db.query(
+        `UPDATE users
+         SET password_hash = $2, full_name = $3, account_status = 'active'
+         WHERE id = $1`,
+        [userId, await hashPassword(password), fullName],
+      );
+    }
   }
 
   await db.query(

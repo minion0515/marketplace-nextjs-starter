@@ -39,6 +39,21 @@ npm run dev
 
 PostgreSQL runs in-process with PGlite and persists to `data/pglite`. On first launch the app applies `db/schema.sql` and seeds demo accounts plus a catalog of real products.
 
+## Vercel
+
+The live storefront must use hosted Supabase Postgres. In-memory PGlite cannot keep sessions, carts, or orders across serverless instances.
+
+In the Vercel project, add these environment variables, then redeploy:
+
+- `SESSION_SECRET`
+- `DIRECT_URL` — Supabase session pooler URI on port `5432`
+- `DATABASE_URL` — Supabase transaction pooler URI on port `6543`
+- `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY`
+
+After deploy, `GET /api/health` should report `"database":"postgres"`. The GitHub homepage for this repository is `https://marketplace-nextjs-starter-six.vercel.app`.
+
 ## Demo accounts
 
 - Admin: `admin@marketlane.local` / `Admin123!`
