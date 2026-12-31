@@ -3,6 +3,7 @@ import "server-only";
 import { mkdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { connection } from "next/server";
 import { Pool, type PoolClient } from "pg";
 import {
   ensureMarketplaceContent,
@@ -192,6 +193,7 @@ async function openDatabase() {
 }
 
 export async function getDb() {
+  await connection();
   if (!globalForDb.marketlaneDb) {
     globalForDb.marketlaneDb = openDatabase().catch((error) => {
       globalForDb.marketlaneDb = undefined;
@@ -221,6 +223,7 @@ export async function withTransaction<T>(
   }) => Promise<T>,
 ) {
   return enqueue(async () => {
+    await connection();
     const connectionString = getDatabaseUrl();
     if (connectionString) {
       await getDb();

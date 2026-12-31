@@ -2,6 +2,8 @@ import { SiteFooter } from "@/components/shop/site-footer";
 import { SiteHeader } from "@/components/shop/site-header";
 import { ShopMain } from "@/components/shop/shop-main";
 
+export const dynamic = "force-dynamic";
+
 export default function ShopLayout({
   children,
 }: {
